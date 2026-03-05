@@ -5,6 +5,9 @@ if [ ! -d taglib_release ]; then
   exit -1
 fi
 
+make setup
+make build
+
 export GOOS=ios
 export GOARCH=arm64
 # enable cgo to use `watch_events_ios.go` instead of `watch_event_darwin.go``

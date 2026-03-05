@@ -1,5 +1,18 @@
 # Build for JailBreak iOS Device
 
+## Environment
+
+1. iOS Devices:
+
+- ldid: set permission to navidrome.
+- wget/curl: download navidrome built in macOS.
+- ssh (optional): operation your iOS devices on your macOS terminal.
+
+2. macOS:
+
+- xcode toolchain: You have to use it compile iOS version navidrome.
+- [DyldExtractor](https://github.com/arandomdev/DyldExtractor): extract ios system library from `dyld_shared_cache_arm64e`.
+
 NOTE: Default cmake compile options in `ios_build.sh` file are used for **iPhone iOS15.x**:
 
 ```bash
@@ -10,16 +23,30 @@ export CGO_CXXFLAGS="-isysroot $SDK_PATH -arch arm64 -miphoneos-version-min=15.0
 export CGO_LDFLAGS="-isysroot $SDK_PATH -arch arm64 -miphoneos-version-min=15.0 -L$TAGLIB_PATH/lib -ltag -lstdc++"
 ```
 
+## Build
+
 Please mind whether these options about device and system info are applicable to your device.
 
 If you have checked your device and cmake compile options, you can continue to following steps:
 
 1. A jailbreak iOS device and a devices running macOS.
 2. On your iOS devices, go to `/System/Library/Caches/com.apple.dyld`, dump `dyld_shared_cache_arm64e` to your macOS.
-3. Use `dsc_extractor` to get iOS dylib and Framework file. For example `dsc_extractor /path/to/dyld_shared_cache_arm64e /path/to/save/dump/files`
-4. Clone `https://github.com/Intro1997/taglib` and change branch to `for_jb_ios`, build taglib according to README. After that, put taglib product in to `taglib_release` folder.
-5. Run `ios_build.sh` shell, then you can get `navidrome_ios`, push it to your iOS devices!
-6. To config priorities of `navidrome_ios`, you need saving following code to `p.xml`:
+3. Use [DyldExtractor](https://github.com/arandomdev/DyldExtractor) to get iOS dylib and Framework file. For example `dyldex_all /path/to/dyld_shared_cache_arm64e`
+4. Copy needed libraries and frameworks to following location:
+
+```
+/var/jb/usr/lib/libc++.1.dylib
+/var/jb/usr/lib/libz.1.dylib
+/var/jb/usr/lib/libresolv.9.dylib
+/var/jb/usr/lib/libSystem.B.dylib
+/var/jb/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation
+/var/jb/System/Library/Frameworks/Security.framework/Security
+```
+
+5. Clone `https://github.com/Intro1997/taglib` and change branch to `for_jb_ios`, build taglib according to README. After that, put taglib product in to `taglib_release` folder.
+6. Run `ios_build.sh` shell, then you can get `navidrome_ios`, push it to your iOS devices!
+7. To config priorities of `navidrome_ios`, you need saving following code to `p.xml`:
+
 ```xml
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -39,9 +66,10 @@ If you have checked your device and cmake compile options, you can continue to f
 </dict>
 </plist>
 ```
-then run `ldid -Sp.xml navidrome_ios`.
-7. Finally, you can try to config your `navidrome.toml` then run the server!
 
+then run `ldid -Sp.xml navidrome_ios`.
+
+8. Finally, you can try to config your `navidrome.toml` then run the server!
 
 <a href="https://www.navidrome.org"><img src="resources/logo-192x192.png" alt="Navidrome logo" title="navidrome" align="right" height="60px" /></a>
 
@@ -59,20 +87,19 @@ then run `ldid -Sp.xml navidrome_ios`.
 Navidrome is an open source web-based music collection server and streamer. It gives you freedom to listen to your
 music collection from any browser or mobile device. It's like your personal Spotify!
 
-
-**Note**: The `master` branch may be in an unstable or even broken state during development. 
-Please use [releases](https://github.com/navidrome/navidrome/releases) instead of 
+**Note**: The `master` branch may be in an unstable or even broken state during development.
+Please use [releases](https://github.com/navidrome/navidrome/releases) instead of
 the `master` branch in order to get a stable set of binaries.
 
 ## [Check out our Live Demo!](https://www.navidrome.org/demo/)
 
-__Any feedback is welcome!__ If you need/want a new feature, find a bug or think of any way to improve Navidrome, 
-please file a [GitHub issue](https://github.com/navidrome/navidrome/issues) or join the discussion in our 
-[Subreddit](https://www.reddit.com/r/navidrome/). If you want to contribute to the project in any other way 
-([ui/backend dev](https://www.navidrome.org/docs/developers/), 
-[translations](https://www.navidrome.org/docs/developers/translations/), 
-[themes](https://www.navidrome.org/docs/developers/creating-themes)), please join the chat in our 
-[Discord server](https://discord.gg/xh7j7yF). 
+**Any feedback is welcome!** If you need/want a new feature, find a bug or think of any way to improve Navidrome,
+please file a [GitHub issue](https://github.com/navidrome/navidrome/issues) or join the discussion in our
+[Subreddit](https://www.reddit.com/r/navidrome/). If you want to contribute to the project in any other way
+([ui/backend dev](https://www.navidrome.org/docs/developers/),
+[translations](https://www.navidrome.org/docs/developers/translations/),
+[themes](https://www.navidrome.org/docs/developers/creating-themes)), please join the chat in our
+[Discord server](https://discord.gg/xh7j7yF).
 
 ## Installation
 
@@ -80,31 +107,31 @@ See instructions on the [project's website](https://www.navidrome.org/docs/insta
 
 ## Cloud Hosting
 
-[PikaPods](https://www.pikapods.com) has partnered with us to offer you an 
-[officially supported, cloud-hosted solution](https://www.navidrome.org/docs/installation/managed/#pikapods). 
+[PikaPods](https://www.pikapods.com) has partnered with us to offer you an
+[officially supported, cloud-hosted solution](https://www.navidrome.org/docs/installation/managed/#pikapods).
 A share of the revenue helps fund the development of Navidrome at no additional cost for you.
 
 [![PikaPods](https://www.pikapods.com/static/run-button.svg)](https://www.pikapods.com/pods?run=navidrome)
 
 ## Features
- 
- - Handles very **large music collections**
- - Streams virtually **any audio format** available
- - Reads and uses all your beautifully curated **metadata**
- - Great support for **compilations** (Various Artists albums) and **box sets** (multi-disc albums)
- - **Multi-user**, each user has their own play counts, playlists, favourites, etc...
- - Very **low resource usage**
- - **Multi-platform**, runs on macOS, Linux and Windows. **Docker** images are also provided
- - Ready to use binaries for all major platforms, including **Raspberry Pi**
- - Automatically **monitors your library** for changes, importing new files and reloading new metadata 
- - **Themeable**, modern and responsive **Web interface** based on [Material UI](https://material-ui.com)
- - **Compatible** with all Subsonic/Madsonic/Airsonic [clients](https://www.navidrome.org/docs/overview/#apps)
- - **Transcoding** on the fly. Can be set per user/player. **Opus encoding is supported**
- - Translated to **various languages**
+
+- Handles very **large music collections**
+- Streams virtually **any audio format** available
+- Reads and uses all your beautifully curated **metadata**
+- Great support for **compilations** (Various Artists albums) and **box sets** (multi-disc albums)
+- **Multi-user**, each user has their own play counts, playlists, favourites, etc...
+- Very **low resource usage**
+- **Multi-platform**, runs on macOS, Linux and Windows. **Docker** images are also provided
+- Ready to use binaries for all major platforms, including **Raspberry Pi**
+- Automatically **monitors your library** for changes, importing new files and reloading new metadata
+- **Themeable**, modern and responsive **Web interface** based on [Material UI](https://material-ui.com)
+- **Compatible** with all Subsonic/Madsonic/Airsonic [clients](https://www.navidrome.org/docs/overview/#apps)
+- **Transcoding** on the fly. Can be set per user/player. **Opus encoding is supported**
+- Translated to **various languages**
 
 ## Translations
 
-Navidrome uses [POEditor](https://poeditor.com/) for translations, and we are always looking 
+Navidrome uses [POEditor](https://poeditor.com/) for translations, and we are always looking
 for [more contributors](https://www.navidrome.org/docs/developers/translations/)
 
 <a href="https://poeditor.com/"> 
@@ -112,7 +139,8 @@ for [more contributors](https://www.navidrome.org/docs/developers/translations/)
 </a>
 
 ## Documentation
-All documentation can be found in the project's website: https://www.navidrome.org/docs. 
+
+All documentation can be found in the project's website: https://www.navidrome.org/docs.
 Here are some useful direct links:
 
 - [Overview](https://www.navidrome.org/docs/overview/)
