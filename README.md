@@ -1,3 +1,48 @@
+# Build for JailBreak iOS Device
+
+NOTE: Default cmake compile options in `ios_build.sh` file are used for **iPhone iOS15.x**:
+
+```bash
+export SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+# ...
+export CGO_CFLAGS="-isysroot $SDK_PATH -arch arm64 -miphoneos-version-min=15.0 -I$TAGLIB_PATH/include"
+export CGO_CXXFLAGS="-isysroot $SDK_PATH -arch arm64 -miphoneos-version-min=15.0"
+export CGO_LDFLAGS="-isysroot $SDK_PATH -arch arm64 -miphoneos-version-min=15.0 -L$TAGLIB_PATH/lib -ltag -lstdc++"
+```
+
+Please mind whether these options about device and system info are applicable to your device.
+
+If you have checked your device and cmake compile options, you can continue to following steps:
+
+1. A jailbreak iOS device and a devices running macOS.
+2. On your iOS devices, go to `/System/Library/Caches/com.apple.dyld`, dump `dyld_shared_cache_arm64e` to your macOS.
+3. Use `dsc_extractor` to get iOS dylib and Framework file. For example `dsc_extractor /path/to/dyld_shared_cache_arm64e /path/to/save/dump/files`
+4. Clone `https://github.com/Intro1997/taglib` and change branch to `for_jb_ios`, build taglib according to README. After that, put taglib product in to `taglib_release` folder.
+5. Run `ios_build.sh` shell, then you can get `navidrome_ios`, push it to your iOS devices!
+6. To config priorities of `navidrome_ios`, you need saving following code to `p.xml`:
+```xml
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>com.apple.security.network.client</key>
+    <true/>
+    <key>com.apple.security.network.server</key>
+    <true/>
+    <key>com.apple.private.security.no-container</key>
+    <true/>
+    <key>com.apple.private.security.storage.AppDataContainers</key>
+    <true/>
+    <key>platform-application</key>
+    <true/>
+    <key>com.apple.private.security.no-sandbox</key>
+    <true/>
+</dict>
+</plist>
+```
+then run `ldid -Sp.xml navidrome_ios`.
+7. Finally, you can try to config your `navidrome.toml` then run the server!
+
+
 <a href="https://www.navidrome.org"><img src="resources/logo-192x192.png" alt="Navidrome logo" title="navidrome" align="right" height="60px" /></a>
 
 # Navidrome Music Server &nbsp;[![Tweet](https://img.shields.io/twitter/url/http/shields.io.svg?style=social)](https://twitter.com/intent/tweet?text=Tired%20of%20paying%20for%20music%20subscriptions%2C%20and%20not%20finding%20what%20you%20really%20like%3F%20Roll%20your%20own%20streaming%20service%21&url=https://navidrome.org&via=navidrome)

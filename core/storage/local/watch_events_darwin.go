@@ -1,3 +1,5 @@
+// +build darwin,!ios
+
 package local
 
 import "github.com/rjeczalik/notify"

@@ -34,11 +34,17 @@ func (s *scannerExternal) scanFolders(ctx context.Context, fullScan bool, target
 }
 
 func (s *scannerExternal) scan(ctx context.Context, fullScan bool, targets []model.ScanTarget, progress chan<- *ProgressInfo) {
-	exe, err := os.Executable()
-	if err != nil {
-		progress <- &ProgressInfo{Error: fmt.Sprintf("failed to get executable path: %s", err)}
-		return
-	}
+	// NOTE: In rootless jb ios device, the calling of `os.Executable()`
+	// is not permit! But `os.Args[0]` has the value as `os.Executable()`, so we
+	// use it to replace origin calling.
+
+	// exe, err := os.Executable()
+	// if err != nil {
+	// 	progress <- &ProgressInfo{Error: fmt.Sprintf("failed to get executable path: %s", err)}
+	// 	return
+	// }
+
+	exe := os.Args[0]
 
 	// Build command arguments
 	args := []string{
