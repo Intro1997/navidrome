@@ -71,6 +71,81 @@ then run `ldid -Sp.xml navidrome_ios`.
 
 8. Finally, you can try to config your `navidrome.toml` then run the server!
 
+## Daemon
+
+Navidrome server is always suspended when terminal app moved to the backend. It's better to create daemon to make navidrome server running in backend!
+
+Use `navidrome` app directly will start server failed, so we use shell script to start server. Create `start_navidrome.sh` in the same folder as `navidrome` app, and fill with following code:
+
+> NOTE: replace `/var/jb/var/mobile/Software/navidrome/data` and `/var/mobile/Containers/Shared/AppGroup/DC07C158-61D0-4CB1-80F1-EA06D2526467/File Provider Storage/music` with your own path!
+
+```bash
+#!/var/jb/bin/zsh
+/var/jb/var/mobile/Software/navidrome/navidrome_ios --datafolder /var/jb/var/mobile/Software/navidrome/data --musicfolder '/var/mobile/Containers/Shared/AppGroup/DC07C158-61D0-4CB1-80F1-EA06D2526467/File Provider Storage/music'
+```
+
+create `/var/jb/Library/LaunchDaemons/com.navidrome.server.plist` file, fill with following code:
+
+> NOTE: you should replace `/var/jb/var/mobile/Software/navidrome/start_navidrome.sh`, `/var/jb/var/mobile/Software/navidrome/daemon_out.log` and `/var/jb/var/mobile/Software/navidrome/daemon_err.log` with your real shell script path!
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.navidrome.server</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/var/jb/bin/sh</string>
+        <string>/var/jb/var/mobile/Software/navidrome/start_navidrome.sh</string>
+    </array>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>UserName</key>
+    <string>root</string>
+
+    <key>WorkingDirectory</key>
+    <string>/var/jb/var/mobile/Software/navidrome</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>DYLD_LIBRARY_PATH</key>
+        <string>/var/jb/usr/lib:/usr/lib</string>
+        <key>PATH</key>
+        <string>/var/jb/usr/bin:/var/jb/bin:/usr/bin:/bin</string>
+    </dict>
+
+    <key>POSIXSpawnType</key>
+    <string>Interactive</string>
+
+    <key>StandardOutPath</key>
+    <string>/var/jb/var/mobile/Software/navidrome/daemon_out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/var/jb/var/mobile/Software/navidrome/daemon_err.log</string>
+</dict>
+</plist>
+```
+
+Use following code to start/check/stop server:
+
+```bash
+# start server
+$ sudo launchctl load /var/jb/Library/LaunchDaemons/com.navidrome.server.plist
+# check server
+$ launchctl list | grep navidrome
+# stop server
+$ sudo launchctl unload /var/jb/Library/LaunchDaemons/com.navidrome.server.plist
+```
+
+> NOTE: if the check result has negative number at second column of output info, you can check `StandardErrorPath` that you specified in plist. You can also find report in iOS Settings -> Privacy & Security -> Analytics & Improvements -> Analytics Data. Then you can grep with `navidrome`.
+
 <a href="https://www.navidrome.org"><img src="resources/logo-192x192.png" alt="Navidrome logo" title="navidrome" align="right" height="60px" /></a>
 
 # Navidrome Music Server &nbsp;[![Tweet](https://img.shields.io/twitter/url/http/shields.io.svg?style=social)](https://twitter.com/intent/tweet?text=Tired%20of%20paying%20for%20music%20subscriptions%2C%20and%20not%20finding%20what%20you%20really%20like%3F%20Roll%20your%20own%20streaming%20service%21&url=https://navidrome.org&via=navidrome)
